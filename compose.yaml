@@ -1,14 +1,13 @@
 services:
   db:
     image: postgres:16
-    container_name: arvaya-recruiting-db
     environment:
       POSTGRES_USER: arvaya
       POSTGRES_PASSWORD: arvaya
       POSTGRES_DB: arvaya_recruiting
       TZ: America/New_York
-    ports:
-      - "5438:5432"
+    expose:
+      - "5432"
     volumes:
       - arvaya_recruiting_pg:/var/lib/postgresql/data
     healthcheck:
@@ -20,17 +19,17 @@ services:
 
   web:
     build: .
-    container_name: arvaya-recruiting-web
     environment:
       DATABASE_URL: postgresql+psycopg://arvaya:arvaya@db:5432/arvaya_recruiting
       TZ: America/New_York
-      WATCHFILES_FORCE_POLLING: "true"
       PYTHONDONTWRITEBYTECODE: "1"
+    expose:
+      - "8000"
     ports:
-      - "8095:8000"
+      - "8090:8000"
     volumes:
-      - .:/app
-    command: ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+      - arvaya_recruiting_uploads:/app/uploads
+    command: ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
     depends_on:
       db:
         condition: service_healthy
@@ -50,3 +49,4 @@ services:
 
 volumes:
   arvaya_recruiting_pg:
+  arvaya_recruiting_uploads:
