@@ -1,0 +1,52 @@
+services:
+  db:
+    image: postgres:16
+    container_name: arvaya-recruiting-db
+    environment:
+      POSTGRES_USER: arvaya
+      POSTGRES_PASSWORD: arvaya
+      POSTGRES_DB: arvaya_recruiting
+      TZ: America/New_York
+    ports:
+      - "5438:5432"
+    volumes:
+      - arvaya_recruiting_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U arvaya -d arvaya_recruiting"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  web:
+    build: .
+    container_name: arvaya-recruiting-web
+    environment:
+      DATABASE_URL: postgresql+psycopg://arvaya:arvaya@db:5432/arvaya_recruiting
+      TZ: America/New_York
+      WATCHFILES_FORCE_POLLING: "true"
+      PYTHONDONTWRITEBYTECODE: "1"
+    ports:
+      - "8095:8000"
+    volumes:
+      - .:/app
+    command: ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=4)",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 25s
+    restart: unless-stopped
+
+volumes:
+  arvaya_recruiting_pg:

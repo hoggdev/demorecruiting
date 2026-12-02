@@ -1,0 +1,1652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Arvaya Recruiting Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind = { config: { theme: { extend: { fontFamily: { sans: ['IBM Plex Sans', 'ui-sans-serif', 'system-ui', 'sans-serif'], mono: ['IBM Plex Mono', 'ui-monospace', 'monospace'] } } } } };
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <style>
+    [x-cloak] { display: none !important; }
+    body { font-family: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif; }
+    .input, .select, .textarea {
+      width: 100%;
+      border-radius: 0.6rem;
+      border: 1px solid #e2e8f0;
+      background: #fff;
+      padding: 0.5rem 0.7rem;
+      font-size: 0.875rem;
+      color: #0f172a;
+    }
+    .textarea { min-height: 88px; resize: vertical; }
+    .select.fit { width: auto; min-width: 11.5rem; }
+    .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none;
+      border-color: #0f766e;
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.16);
+    }
+    .label { display: block; margin-bottom: 0.3rem; font-size: 0.75rem; font-weight: 600; color: #475569; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+      border-radius: 0.65rem; padding: 0.45rem 0.8rem; font-size: 0.875rem; font-weight: 600; line-height: 1.2;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: #115e59; color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: #134e4a; }
+    .btn-secondary { background: #fff; color: #0f172a; border: 1px solid #e2e8f0; }
+    .btn-secondary:hover:not(:disabled) { background: #f8fafc; }
+    .btn-quiet { color: #334155; }
+    .btn-quiet:hover:not(:disabled) { background: #f1f5f9; }
+    .scroll-thin { scrollbar-width: thin; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900">
+  <div x-data="recruitingApp()" x-init="init()" x-cloak @keydown.escape.window="onEscape()" x-effect="syncChrome()" class="min-h-screen">
+    <div class="fixed inset-0 z-30 bg-slate-900/40 lg:hidden" x-show="navOpen" @click="navOpen = false"></div>
+    <aside class="fixed inset-y-0 left-0 z-40 flex w-[260px] flex-col bg-slate-900 text-slate-300 transition-transform lg:translate-x-0" :class="navOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'">
+      <div class="flex items-center gap-3 px-5 py-5">
+        <div class="grid h-9 w-9 place-items-center rounded-lg bg-teal-700 text-sm font-semibold text-white">A</div>
+        <div>
+          <p class="text-sm font-semibold text-white">Arvaya</p>
+          <p class="text-xs text-slate-400">Recruiting &amp; Onboarding</p>
+        </div>
+      </div>
+      <nav class="flex-1 space-y-1 px-3" aria-label="Workspace">
+        <p class="px-3 pb-2 pt-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">Workspace</p>
+        <button type="button" @click="setView('pipeline')" class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm font-medium" :class="navClass('pipeline')"><i data-lucide="layout-grid" class="h-4 w-4"></i>Pipeline</button>
+        <button type="button" @click="setView('postings')" class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm font-medium" :class="navClass('postings')"><i data-lucide="briefcase" class="h-4 w-4"></i>Job Postings</button>
+        <button type="button" @click="setView('talent_pool')" class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm font-medium" :class="navClass('talent_pool')"><i data-lucide="users" class="h-4 w-4"></i>Talent Pool</button>
+        <button type="button" @click="setView('onboarding')" class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm font-medium" :class="navClass('onboarding')"><i data-lucide="list-checks" class="h-4 w-4"></i>Onboarding</button>
+        <button type="button" @click="setView('analytics')" class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm font-medium" :class="navClass('analytics')"><i data-lucide="bar-chart-3" class="h-4 w-4"></i>Overview</button>
+      </nav>
+      <div class="space-y-2 border-t border-white/10 px-5 py-4 text-xs text-slate-500">
+        <p>Phase 1 · Demo &amp; Core Engine</p>
+        <a class="text-slate-400 underline-offset-2 hover:text-white hover:underline" href="/docs">API docs</a>
+      </div>
+    </aside>
+
+    <div class="lg:pl-[260px]">
+      <header class="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 bg-slate-50/95 px-4 py-4 backdrop-blur lg:px-8">
+        <div class="flex items-start gap-3">
+          <button type="button" class="btn btn-secondary lg:hidden" @click="navOpen = true" aria-label="Open navigation"><i data-lucide="menu" class="h-4 w-4"></i></button>
+          <div>
+            <h1 class="text-xl font-semibold tracking-tight text-slate-900" x-text="pageTitle"></h1>
+            <p class="mt-0.5 max-w-2xl text-sm text-slate-500" x-text="pageSubtitle"></p>
+          </div>
+        </div>
+        <label class="text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">Acting as
+          <select class="select mt-1 font-medium normal-case tracking-normal" style="width:280px" :value="actor" @change="actor = $event.target.value">
+            <template x-for="person in actors" :key="person.value">
+              <option :value="person.value" :selected="person.value === actor" x-text="person.label"></option>
+            </template>
+          </select>
+        </label>
+      </header>
+
+      <main class="px-4 py-6 lg:px-8">
+        <div x-show="loading" class="rounded-xl border border-slate-200 bg-white p-8 text-sm text-slate-500">Loading the recruiting workspace…</div>
+        <div x-show="!loading && loadError" class="rounded-xl border border-rose-200 bg-white p-8">
+          <p class="font-semibold text-slate-900">The workspace did not load</p>
+          <p class="mt-1 text-sm text-slate-600" x-text="loadError"></p>
+          <button type="button" class="btn btn-primary mt-4" @click="refresh()">Retry</button>
+        </div>
+
+        <template x-if="!loading && !loadError && view === 'pipeline'">
+          <section>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" class="shrink-0 rounded-full border px-3 py-1.5 text-sm font-medium" :class="jobChipClass('all')" @click="selectedJobId = 'all'">All jobs</button>
+              <template x-for="job in state.jobs" :key="job.id">
+                <button type="button" class="shrink-0 rounded-full border px-3 py-1.5 text-sm font-medium" :class="jobChipClass(job.id)" @click="selectedJobId = job.id">
+                  <span x-text="job.title"></span>
+                  <span class="ml-1 text-xs opacity-70" x-text="job.applicant_count"></span>
+                </button>
+              </template>
+              <button type="button" class="btn btn-primary ml-auto" @click="openJobModal()"><i data-lucide="plus" class="h-4 w-4"></i>New job</button>
+              <button type="button" class="btn btn-secondary" @click="openCandidateModal()"><i data-lucide="plus" class="h-4 w-4"></i>New candidate</button>
+            </div>
+
+            <template x-if="selectedJob">
+              <div class="mt-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <p class="text-xs font-medium uppercase tracking-[0.12em] text-slate-500" x-text="selectedJob.department + ' · ' + selectedJob.location"></p>
+                    <h2 class="mt-1 text-lg font-semibold" x-text="selectedJob.title"></h2>
+                    <p class="mt-1 text-sm text-slate-600" x-text="jobMeta(selectedJob)"></p>
+                  </div>
+                  <button type="button" class="btn btn-secondary" @click="openJobModal(selectedJob)"><i data-lucide="pencil" class="h-4 w-4"></i>Edit job</button>
+                </div>
+                <div class="mt-3 flex flex-wrap gap-2">
+                  <template x-for="term in keywordList(selectedJob.target_keywords)" :key="term">
+                    <button type="button" class="rounded-full bg-teal-50 px-2.5 py-1 text-xs font-medium text-teal-900" @click="keywordQuery = term" x-text="term"></button>
+                  </template>
+                </div>
+              </div>
+            </template>
+
+            <div class="mt-4 flex flex-wrap items-center gap-3">
+              <div class="relative min-w-[240px] flex-1">
+                <i data-lucide="search" class="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400"></i>
+                <input class="input pl-9" x-model="keywordQuery" placeholder="Filter by name, skill, title, or resume text">
+              </div>
+              <button type="button" class="btn btn-secondary" @click="useJobKeywords()" :disabled="!selectedJob">Use job keywords</button>
+              <div class="inline-flex rounded-lg border border-slate-200 bg-white p-1">
+                <button type="button" class="rounded-md px-3 py-1.5 text-sm font-medium" :class="pipelineMode === 'table' ? 'bg-slate-900 text-white' : 'text-slate-600'" @click="pipelineMode = 'table'">Table</button>
+                <button type="button" class="rounded-md px-3 py-1.5 text-sm font-medium" :class="pipelineMode === 'board' ? 'bg-slate-900 text-white' : 'text-slate-600'" @click="pipelineMode = 'board'">Board</button>
+              </div>
+            </div>
+            <p class="mt-2 text-xs text-slate-500">Comma-separated terms match any of them. A single phrase matches that text. Keyword pills use skills, resume text, and current title.</p>
+            <p class="mt-1 text-sm text-slate-600" x-text="pipelineCountLabel()"></p>
+
+            <div x-show="pipelineMode === 'table'" class="mt-4 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+              <div class="overflow-x-auto scroll-thin">
+                <table class="w-full text-left text-sm" style="min-width:1040px">
+                  <thead class="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                    <tr>
+                      <th class="px-4 py-3 font-semibold">Candidate</th>
+                      <th class="px-4 py-3 font-semibold">Job</th>
+                      <th class="px-4 py-3 font-semibold">Stage</th>
+                      <th class="px-4 py-3 font-semibold">Score</th>
+                      <th class="px-4 py-3 font-semibold">Source</th>
+                      <th class="px-4 py-3 font-semibold">Box</th>
+                      <th class="px-4 py-3 font-semibold"></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <template x-for="item in pipelineItems" :key="item.application.id">
+                      <tr class="cursor-pointer border-b border-slate-100 hover:bg-slate-50" @click="openCandidate(item.candidate.id, item.application.id)">
+                        <td class="px-4 py-3">
+                          <div class="flex items-center gap-3">
+                            <div class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-slate-100 text-xs font-semibold text-slate-700" x-text="initials(item.candidate.full_name)"></div>
+                            <div class="min-w-0">
+                              <p class="font-semibold text-slate-900" x-text="item.candidate.full_name"></p>
+                              <p class="truncate text-xs text-slate-500" x-text="item.candidate.current_title + (item.candidate.current_company ? ' · ' + item.candidate.current_company : '')"></p>
+                              <div class="mt-1 flex flex-wrap gap-1">
+                                <template x-for="term in highlightTerms(item.candidate).slice(0, 4)" :key="term">
+                                  <span class="rounded-full bg-teal-50 px-1.5 py-0.5 text-[11px] font-medium text-teal-800" x-text="term"></span>
+                                </template>
+                              </div>
+                            </div>
+                          </div>
+                        </td>
+                        <td class="px-4 py-3">
+                          <p class="font-medium" x-text="item.application.job_title"></p>
+                          <p class="text-xs text-slate-500" x-show="otherRoleCount(item.candidate, item.application.id)" x-text="'+' + otherRoleCount(item.candidate, item.application.id) + ' other role'"></p>
+                          <p class="mt-1 max-w-xs text-xs text-rose-700" x-show="item.application.disposition_reason" x-text="item.application.disposition_reason"></p>
+                        </td>
+                        <td class="px-4 py-3" @click.stop>
+                          <select class="select fit" :value="item.application.stage" @change="updateStage(item.application, $event.target.value)">
+                            <template x-for="stage in stages" :key="stage"><option :value="stage" x-text="stage"></option></template>
+                          </select>
+                        </td>
+                        <td class="px-4 py-3">
+                          <p class="text-amber-500" x-text="stars(item.application.average_score)"></p>
+                          <p class="text-xs text-slate-500" x-text="scoreLabel(item.application.average_score)"></p>
+                        </td>
+                        <td class="px-4 py-3"><span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700" x-text="item.application.source"></span></td>
+                        <td class="px-4 py-3"><span class="rounded-full px-2 py-0.5 text-xs font-medium" :class="boxClass(item.candidate.box_sync_status)" x-text="item.candidate.box_sync_status"></span></td>
+                        <td class="px-4 py-3 text-right"><button type="button" class="btn btn-quiet" @click.stop="openCandidate(item.candidate.id, item.application.id)">Open</button></td>
+                      </tr>
+                    </template>
+                  </tbody>
+                </table>
+              </div>
+              <p class="px-4 py-8 text-center text-sm text-slate-500" x-show="pipelineItems.length === 0">No applications match this job and filter.</p>
+            </div>
+
+            <div x-show="pipelineMode === 'board'" class="mt-4 overflow-x-auto scroll-thin pb-2">
+              <div class="flex min-w-max gap-3">
+                <template x-for="stage in stages" :key="stage">
+                  <section class="w-[270px] rounded-xl border border-slate-200 bg-slate-100/80 p-2" :class="stage === 'Rejected' ? 'opacity-80' : ''">
+                    <header class="mb-2 flex items-center justify-between px-1">
+                      <h3 class="text-xs font-semibold uppercase tracking-wide text-slate-600" x-text="stage"></h3>
+                      <span class="rounded-full bg-white px-2 py-0.5 text-xs text-slate-500" x-text="appsForStage(stage).length"></span>
+                    </header>
+                    <div class="space-y-2">
+                      <template x-for="item in appsForStage(stage)" :key="item.application.id">
+                        <article class="cursor-pointer rounded-lg border border-slate-200 bg-white p-3 shadow-sm" @click="openCandidate(item.candidate.id, item.application.id)">
+                          <div class="flex items-start justify-between gap-2">
+                            <p class="text-sm font-semibold" x-text="item.candidate.full_name"></p>
+                            <span class="text-xs text-amber-500" x-text="stars(item.application.average_score)"></span>
+                          </div>
+                          <p class="mt-0.5 text-xs text-slate-500" x-text="item.application.job_title"></p>
+                          <p class="mt-1 text-[11px] text-slate-400" x-show="otherRoleCount(item.candidate, item.application.id)" x-text="'+' + otherRoleCount(item.candidate, item.application.id) + ' other role'"></p>
+                          <div class="mt-2 flex flex-wrap gap-1">
+                            <template x-for="term in highlightTerms(item.candidate).slice(0, 3)" :key="term">
+                              <span class="rounded-full bg-teal-50 px-1.5 py-0.5 text-[11px] font-medium text-teal-800" x-text="term"></span>
+                            </template>
+                          </div>
+                          <p class="mt-2 text-[11px] text-slate-500" x-text="item.application.source"></p>
+                          <div class="mt-2" @click.stop>
+                            <select class="select fit" :value="item.application.stage" @change="updateStage(item.application, $event.target.value)">
+                              <template x-for="option in stages" :key="option"><option :value="option" x-text="option"></option></template>
+                            </select>
+                          </div>
+                        </article>
+                      </template>
+                      <p class="px-1 py-4 text-center text-xs text-slate-400" x-show="appsForStage(stage).length === 0">Empty</p>
+                    </div>
+                  </section>
+                </template>
+              </div>
+            </div>
+          </section>
+        </template>
+
+        <template x-if="!loading && !loadError && view === 'postings'">
+          <section>
+            <template x-if="!selectedPosting">
+              <div>
+                <div class="flex flex-wrap items-center gap-3">
+                  <div class="relative min-w-[240px] flex-1">
+                    <i data-lucide="search" class="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400"></i>
+                    <input class="input pl-9" x-model="postingQuery" placeholder="Search title, department, hiring manager, or posting text">
+                  </div>
+                  <select class="select max-w-[180px]" :value="postingStatus" @change="postingStatus = $event.target.value">
+                    <option value="all">All statuses</option>
+                    <template x-for="status in jobStatuses" :key="status"><option :value="status" x-text="status"></option></template>
+                  </select>
+                  <button type="button" class="btn btn-primary" @click="openJobModal()"><i data-lucide="plus" class="h-4 w-4"></i>New posting</button>
+                </div>
+                <p class="mt-3 text-sm text-slate-600" x-text="filteredPostings.length + ' postings'"></p>
+                <div class="mt-4 grid gap-4 lg:grid-cols-2">
+                  <template x-for="job in filteredPostings" :key="job.id">
+                    <button type="button" class="rounded-xl border border-slate-200 bg-white p-4 text-left shadow-sm hover:border-teal-700" @click="openPosting(job)">
+                      <div class="flex items-start justify-between gap-3">
+                        <div>
+                          <p class="text-xs font-semibold uppercase tracking-[0.12em] text-slate-500" x-text="job.department"></p>
+                          <h2 class="mt-1 text-lg font-semibold" x-text="job.title"></h2>
+                        </div>
+                        <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700" x-text="job.status"></span>
+                      </div>
+                      <p class="mt-2 text-sm text-slate-600" x-text="postingMeta(job)"></p>
+                      <p class="mt-2 line-clamp-2 text-sm text-slate-500" x-text="job.posting_body || 'No posting copy yet.'"></p>
+                      <div class="mt-3 flex flex-wrap gap-1">
+                        <template x-for="bucket in stageCounts(job)" :key="job.id + bucket.stage">
+                          <span class="rounded-full px-2 py-0.5 text-[11px] font-medium" :class="bucket.count ? stageClass(bucket.stage) : 'bg-slate-50 text-slate-400'" x-text="bucket.stage + ' ' + bucket.count"></span>
+                        </template>
+                      </div>
+                      <p class="mt-3 text-xs text-slate-500" x-text="job.applicant_count + ' applicants · ' + keywordCoverage(job)"></p>
+                    </button>
+                  </template>
+                </div>
+                <p class="mt-8 text-center text-sm text-slate-500" x-show="filteredPostings.length === 0">No postings match that search.</p>
+              </div>
+            </template>
+            <template x-if="selectedPosting">
+              <div>
+                <button type="button" class="btn btn-quiet" @click="selectedPostingId = null"><i data-lucide="arrow-left" class="h-4 w-4"></i>All postings</button>
+                <div class="mt-3 flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <p class="text-xs font-semibold uppercase tracking-[0.12em] text-slate-500" x-text="selectedPosting.department + ' · ' + selectedPosting.status"></p>
+                    <h2 class="text-2xl font-semibold" x-text="selectedPosting.title"></h2>
+                    <p class="mt-1 text-sm text-slate-600" x-text="postingMeta(selectedPosting)"></p>
+                  </div>
+                  <button type="button" class="btn btn-secondary" @click="workSlate()">Open this slate in the pipeline</button>
+                </div>
+                <div class="mt-4 flex flex-wrap gap-1">
+                  <template x-for="bucket in stageCounts(selectedPosting)" :key="bucket.stage">
+                    <span class="rounded-full px-2 py-0.5 text-xs font-medium" :class="bucket.count ? stageClass(bucket.stage) : 'bg-slate-100 text-slate-400'" x-text="bucket.stage + ' ' + bucket.count"></span>
+                  </template>
+                </div>
+                <div class="mt-5 grid gap-4 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+                  <section class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                    <h3 class="text-sm font-semibold">Posting</h3>
+                    <div class="mt-3 grid gap-3 sm:grid-cols-2">
+                      <label class="sm:col-span-2"><span class="label">Title</span><input class="input" x-model="postingForm.title"></label>
+                      <label><span class="label">Department</span><input class="input" x-model="postingForm.department"></label>
+                      <label><span class="label">Status</span>
+                        <select class="select" :value="postingForm.status" @change="postingForm.status = $event.target.value">
+                          <template x-for="status in jobStatuses" :key="status"><option :value="status" :selected="status === postingForm.status" x-text="status"></option></template>
+                        </select>
+                      </label>
+                      <label><span class="label">Location</span><input class="input" x-model="postingForm.location"></label>
+                      <label><span class="label">Employment type</span>
+                        <select class="select" :value="postingForm.employment_type" @change="postingForm.employment_type = $event.target.value">
+                          <template x-for="kind in employmentTypes" :key="kind"><option :value="kind" :selected="kind === postingForm.employment_type" x-text="kind"></option></template>
+                        </select>
+                      </label>
+                      <label><span class="label">Salary range</span><input class="input" x-model="postingForm.salary_range"></label>
+                      <label><span class="label">Hiring manager</span><input class="input" x-model="postingForm.hiring_manager"></label>
+                      <label class="sm:col-span-2"><span class="label">Target keywords</span><input class="input" x-model="postingForm.target_keywords"></label>
+                      <label class="sm:col-span-2"><span class="label">Posting copy</span><textarea class="textarea" style="min-height:140px" x-model="postingForm.posting_body"></textarea></label>
+                    </div>
+                    <button type="button" class="btn btn-primary mt-3" :disabled="busy" @click="savePosting()">Save posting</button>
+                  </section>
+                  <section class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                    <div class="flex items-center justify-between gap-3">
+                      <h3 class="text-sm font-semibold">Slate for this posting</h3>
+                      <p class="text-xs text-slate-500" x-text="keywordCoverage(selectedPosting)"></p>
+                    </div>
+                    <div class="mt-3 overflow-x-auto">
+                      <table class="w-full text-left text-sm" style="min-width:640px">
+                        <thead class="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500">
+                          <tr>
+                            <th class="py-2 pr-3 font-semibold">Candidate</th>
+                            <th class="py-2 pr-3 font-semibold">Stage</th>
+                            <th class="py-2 pr-3 font-semibold">Score</th>
+                            <th class="py-2 pr-3 font-semibold">Keywords</th>
+                            <th class="py-2 font-semibold"></th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <template x-for="row in slateFor(selectedPosting)" :key="row.application.id">
+                            <tr class="border-b border-slate-100">
+                              <td class="py-3 pr-3">
+                                <p class="font-medium" x-text="row.candidate.full_name"></p>
+                                <p class="text-xs text-slate-500" x-text="row.application.source"></p>
+                              </td>
+                              <td class="py-3 pr-3" @click.stop>
+                                <select class="select fit" :key="row.application.id + '-' + row.application.stage" :value="row.application.stage" @change="updateStage(row.application, $event.target.value)">
+                                  <template x-for="stage in stages" :key="stage"><option :value="stage" :selected="stage === row.application.stage" x-text="stage"></option></template>
+                                </select>
+                              </td>
+                              <td class="py-3 pr-3">
+                                <p class="text-amber-500" x-text="stars(row.application.average_score)"></p>
+                                <p class="text-xs text-slate-500" x-text="scoreLabel(row.application.average_score)"></p>
+                              </td>
+                              <td class="py-3 pr-3">
+                                <div class="flex flex-wrap gap-1">
+                                  <template x-for="term in row.hits.slice(0, 3)" :key="term">
+                                    <span class="rounded-full bg-teal-50 px-1.5 py-0.5 text-[11px] font-medium text-teal-800" x-text="term"></span>
+                                  </template>
+                                  <span class="text-xs text-slate-400" x-show="row.hits.length === 0">No keyword overlap</span>
+                                </div>
+                              </td>
+                              <td class="py-3 text-right"><button type="button" class="btn btn-quiet" @click="openCandidate(row.candidate.id, row.application.id)">Open</button></td>
+                            </tr>
+                          </template>
+                        </tbody>
+                      </table>
+                    </div>
+                    <p class="py-6 text-center text-sm text-slate-500" x-show="slateFor(selectedPosting).length === 0">No one is on this posting yet. Link someone from the talent pool.</p>
+                  </section>
+                </div>
+              </div>
+            </template>
+          </section>
+        </template>
+
+        <template x-if="!loading && !loadError && view === 'talent_pool'">
+          <section>
+            <div class="flex flex-wrap items-center gap-3">
+              <div class="relative min-w-[240px] flex-1">
+                <i data-lucide="search" class="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400"></i>
+                <input class="input pl-9" x-model="talentQuery" placeholder="Search name, email, skills, resume, past job, or pool status">
+              </div>
+              <select class="select max-w-xs" :value="talentStatus" @change="talentStatus = $event.target.value">
+                <option value="all">All pool statuses</option>
+                <template x-for="status in poolStatuses" :key="status"><option :value="status" x-text="status"></option></template>
+              </select>
+              <button type="button" class="btn btn-primary" @click="openCandidateModal()"><i data-lucide="plus" class="h-4 w-4"></i>New candidate</button>
+            </div>
+            <p class="mt-3 text-sm text-slate-600" x-text="talentResults.length + ' people in view'"></p>
+            <div class="mt-4 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+              <div class="overflow-x-auto">
+                <table class="min-w-[920px] w-full text-left text-sm">
+                  <thead class="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                    <tr>
+                      <th class="px-4 py-3 font-semibold">Person</th>
+                      <th class="px-4 py-3 font-semibold">Pool</th>
+                      <th class="px-4 py-3 font-semibold">Applications</th>
+                      <th class="px-4 py-3 font-semibold">Skills</th>
+                      <th class="px-4 py-3 font-semibold"></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <template x-for="candidate in talentResults" :key="candidate.id">
+                      <tr class="cursor-pointer border-b border-slate-100 hover:bg-slate-50" @click="openCandidate(candidate.id)">
+                        <td class="px-4 py-3">
+                          <p class="font-semibold" x-text="candidate.full_name"></p>
+                          <p class="text-xs text-slate-500" x-text="candidate.email"></p>
+                          <p class="text-xs text-slate-500" x-text="candidate.current_title"></p>
+                        </td>
+                        <td class="px-4 py-3"><span class="rounded-full px-2 py-0.5 text-xs font-medium" :class="poolClass(candidate.pool_status)" x-text="candidate.pool_status"></span></td>
+                        <td class="px-4 py-3">
+                          <div class="flex flex-wrap gap-1">
+                            <template x-for="application in candidate.applications" :key="application.id">
+                              <span class="rounded-full px-2 py-0.5 text-[11px] font-medium" :class="stageClass(application.stage)" x-text="application.job_title + ' · ' + application.stage"></span>
+                            </template>
+                            <span class="text-xs text-slate-400" x-show="candidate.applications.length === 0">No applications yet</span>
+                          </div>
+                        </td>
+                        <td class="max-w-xs px-4 py-3 text-xs text-slate-600" x-text="candidate.skills_tags"></td>
+                        <td class="px-4 py-3 text-right" @click.stop>
+                          <button type="button" class="btn btn-secondary" @click="openLink(candidate.id)"><i data-lucide="link" class="h-4 w-4"></i>Link to open job</button>
+                        </td>
+                      </tr>
+                    </template>
+                  </tbody>
+                </table>
+              </div>
+              <p class="px-4 py-8 text-center text-sm text-slate-500" x-show="talentResults.length === 0">No one matches that search.</p>
+            </div>
+          </section>
+        </template>
+
+        <template x-if="!loading && !loadError && view === 'onboarding'">
+          <section class="space-y-5">
+            <p class="text-sm text-slate-600" x-show="onboardingItems.length === 0">Nobody is in Offer or Hired yet. Move an application to Offer and the checklist is created once.</p>
+            <template x-for="item in onboardingItems" :key="item.application.id">
+              <article class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                  <button type="button" class="text-left" @click="openCandidate(item.candidate.id, item.application.id)">
+                    <h2 class="text-lg font-semibold hover:underline" x-text="item.candidate.full_name"></h2>
+                    <p class="text-sm text-slate-500" x-text="item.application.job_title + ' · ' + item.application.stage"></p>
+                  </button>
+                  <div class="text-right text-sm text-slate-600">
+                    <p x-text="progressLabel(item.tasks)"></p>
+                    <p class="text-xs text-slate-500" x-text="'Start ' + formatDay(item.application.agreed_start_date) + ' · ' + money(item.application.expected_salary)"></p>
+                  </div>
+                </div>
+                <div class="mt-3 h-2 overflow-hidden rounded-full bg-slate-100">
+                  <div class="h-full rounded-full bg-teal-700" :style="{ width: taskProgress(item.tasks).pct + '%' }"></div>
+                </div>
+                <div class="mt-5 grid gap-4 lg:grid-cols-2">
+                  <template x-for="group in groupedTasks(item.tasks)" :key="group.category">
+                    <section>
+                      <h3 class="text-xs font-semibold uppercase tracking-[0.12em] text-slate-500" x-text="group.category"></h3>
+                      <ul class="mt-2 space-y-2">
+                        <template x-for="task in group.tasks" :key="task.id">
+                          <li class="rounded-lg border border-slate-200 p-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                              <p class="text-sm font-medium" x-text="task.task_title"></p>
+                              <span class="rounded-full px-2 py-0.5 text-[11px] font-medium" :class="taskClass(task.status)" x-text="task.status"></span>
+                            </div>
+                            <p class="mt-1 text-xs text-slate-500" x-text="'Due ' + formatDay(task.due_date) + ' · ' + task.assignee"></p>
+                            <p class="mt-1 text-xs text-slate-600" x-show="task.compliance_note" x-text="task.compliance_note"></p>
+                            <div class="mt-2 flex flex-wrap gap-2">
+                              <select class="select max-w-[160px]" :value="task.status" @change="updateTask(task, { status: $event.target.value })">
+                                <template x-for="status in taskStatuses" :key="status"><option :value="status" x-text="status"></option></template>
+                              </select>
+                              <select class="select max-w-[180px]" :value="task.assignee" @change="updateTask(task, { assignee: $event.target.value })">
+                                <template x-for="person in actors" :key="person.value"><option :value="person.value" x-text="person.value"></option></template>
+                              </select>
+                            </div>
+                          </li>
+                        </template>
+                      </ul>
+                    </section>
+                  </template>
+                </div>
+                <div class="mt-5 grid gap-3 lg:grid-cols-3">
+                  <div class="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4">
+                    <p class="text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">Box candidate folder</p>
+                    <p class="mt-2 font-mono text-sm text-slate-900" x-text="item.candidate.box_folder_id || 'Not linked'"></p>
+                    <p class="mt-1 text-xs text-slate-600">The ATS stores the folder id and sync status only. Resumes and PHI stay in the locked HR Box folder.</p>
+                    <span class="mt-2 inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium" :class="boxClass(item.candidate.box_sync_status)" x-text="item.candidate.box_sync_status"></span>
+                    <button type="button" class="btn btn-secondary mt-3 w-full" @click="mirrorBox(item.candidate)">Sync File to Locked HR Box Folder</button>
+                  </div>
+                  <div class="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4">
+                    <p class="text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">Offer letter &amp; Box Sign</p>
+                    <dl class="mt-2 space-y-1 text-sm text-slate-700">
+                      <div class="flex justify-between gap-3"><dt>Candidate</dt><dd class="font-medium" x-text="item.candidate.full_name"></dd></div>
+                      <div class="flex justify-between gap-3"><dt>Salary</dt><dd class="font-medium" x-text="money(item.application.expected_salary)"></dd></div>
+                      <div class="flex justify-between gap-3"><dt>Start</dt><dd class="font-medium" x-text="formatDay(item.application.agreed_start_date)"></dd></div>
+                      <div class="flex justify-between gap-3"><dt>Status</dt><dd class="font-medium" x-text="item.application.offer_status"></dd></div>
+                    </dl>
+                    <button type="button" class="btn btn-primary mt-3 w-full" @click="sendOffer(item.application)">Generate Offer from Box Template &amp; Send via Box Sign</button>
+                  </div>
+                  <div class="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4">
+                    <p class="text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">Email &amp; intake placeholders</p>
+                    <p class="mt-3 rounded-full bg-white px-2 py-1 text-xs font-medium text-slate-700">Shared Mailbox (recruiting@arvayaconsulting.com) — Phase 2 Hook</p>
+                    <p class="mt-2 rounded-full bg-white px-2 py-1 text-xs font-medium text-slate-700">Careers Page Webhook — Phase 2 Hook</p>
+                    <p class="mt-3 text-xs text-slate-600">Phase 1 records the source by hand. Live mailbox and careers-form ingest are the Phase 2 hooks.</p>
+                  </div>
+                </div>
+              </article>
+            </template>
+          </section>
+        </template>
+
+        <template x-if="!loading && !loadError && view === 'analytics'">
+          <section>
+            <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+              <article class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"><p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Open roles</p><p class="mt-2 text-3xl font-semibold" x-text="metric('open_roles')"></p><p class="text-xs text-slate-500">Status is Open</p></article>
+              <article class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"><p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Talent pool</p><p class="mt-2 text-3xl font-semibold" x-text="metric('talent_pool')"></p><p class="text-xs text-slate-500">Master person records</p></article>
+              <article class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"><p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Active interviews</p><p class="mt-2 text-3xl font-semibold" x-text="metric('active_interviews')"></p><p class="text-xs text-slate-500">Screen, HM, and final</p></article>
+              <article class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"><p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Offers / hired</p><p class="mt-2 text-3xl font-semibold" x-text="metric('offers_hired')"></p><p class="text-xs text-slate-500">Offer plus hired seats</p></article>
+              <article class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"><p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Silver medalists</p><p class="mt-2 text-3xl font-semibold" x-text="metric('silver_medalists')"></p><p class="text-xs text-slate-500">Reach out later</p></article>
+            </div>
+            <p class="mt-4 text-sm text-rose-700" x-show="chartError" x-text="chartError"></p>
+            <div class="mt-4 grid gap-4 xl:grid-cols-3">
+              <article class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm xl:col-span-1">
+                <h2 class="text-sm font-semibold">Applications by stage</h2>
+                <div class="relative mt-3 h-72"><canvas id="chart-stage"></canvas></div>
+              </article>
+              <article class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                <h2 class="text-sm font-semibold">Pipeline by job</h2>
+                <div class="relative mt-3 h-72"><canvas id="chart-job"></canvas></div>
+              </article>
+              <article class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                <h2 class="text-sm font-semibold">Pipeline by source</h2>
+                <div class="relative mt-3 h-72"><canvas id="chart-source"></canvas></div>
+              </article>
+            </div>
+            <div class="mt-4 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+              <div class="border-b border-slate-200 px-4 py-3">
+                <h2 class="text-sm font-semibold">Job health</h2>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="min-w-[760px] w-full text-left text-sm">
+                  <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                    <tr>
+                      <th class="px-4 py-3 font-semibold">Role</th>
+                      <th class="px-4 py-3 font-semibold">Status</th>
+                      <th class="px-4 py-3 font-semibold">Days open</th>
+                      <th class="px-4 py-3 font-semibold">Applicants</th>
+                      <th class="px-4 py-3 font-semibold">Active</th>
+                      <th class="px-4 py-3 font-semibold">Hires</th>
+                      <th class="px-4 py-3 font-semibold">Hiring manager</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <template x-for="job in (state.metrics.job_health || [])" :key="job.id">
+                      <tr class="border-t border-slate-100">
+                        <td class="px-4 py-3"><p class="font-medium" x-text="job.title"></p><p class="text-xs text-slate-500" x-text="job.department + ' · ' + job.salary_range"></p></td>
+                        <td class="px-4 py-3" x-text="job.status"></td>
+                        <td class="px-4 py-3" x-text="job.days_open"></td>
+                        <td class="px-4 py-3" x-text="job.applicant_count"></td>
+                        <td class="px-4 py-3" x-text="job.active_count"></td>
+                        <td class="px-4 py-3" x-text="job.hire_count"></td>
+                        <td class="px-4 py-3" x-text="job.hiring_manager"></td>
+                      </tr>
+                    </template>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        </template>
+      </main>
+    </div>
+
+    <div class="fixed inset-0 z-50" x-show="drawerOpen" x-cloak>
+      <div class="absolute inset-0 bg-slate-900/40" @click="closeDrawer()"></div>
+      <aside id="workspace-drawer" class="absolute inset-y-0 right-0 w-full max-w-6xl overflow-y-auto bg-slate-50 shadow-2xl" x-show="drawerOpen" x-transition:enter="transform transition duration-300" x-transition:enter-start="translate-x-full" x-transition:enter-end="translate-x-0" x-transition:leave="transform transition duration-200" x-transition:leave-start="translate-x-0" x-transition:leave-end="translate-x-full">
+        <template x-if="activeCandidate">
+          <div>
+            <div class="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-slate-200 bg-white px-5 py-4">
+              <div class="min-w-0">
+                <p class="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Candidate workspace</p>
+                <h2 class="truncate text-xl font-semibold" x-text="activeCandidate.full_name"></h2>
+                <p class="text-sm text-slate-500" x-text="(activeCandidate.current_title || 'No current title') + (activeCandidate.current_company ? ' · ' + activeCandidate.current_company : '')"></p>
+                <span class="mt-2 inline-flex rounded-full px-2 py-0.5 text-xs font-medium" :class="poolClass(activeCandidate.pool_status)" x-text="activeCandidate.pool_status"></span>
+              </div>
+              <button type="button" class="btn btn-secondary" @click="closeDrawer()" aria-label="Close workspace"><i data-lucide="x" class="h-4 w-4"></i></button>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-2">
+              <div class="min-w-0 space-y-5 border-slate-200 p-5 lg:border-r">
+                <section class="rounded-xl border border-slate-200 bg-white p-4">
+                  <h3 class="text-sm font-semibold">Profile</h3>
+                  <div class="mt-3 grid gap-3 sm:grid-cols-2">
+                    <label class="sm:col-span-1"><span class="label">Full name</span><input class="input" x-model="profileForm.full_name"></label>
+                    <label><span class="label">Email</span><input class="input" x-model="profileForm.email"></label>
+                    <label><span class="label">Phone</span><input class="input" x-model="profileForm.phone"></label>
+                    <label><span class="label">Location</span><input class="input" x-model="profileForm.location"></label>
+                    <label class="sm:col-span-2"><span class="label">LinkedIn</span><input class="input" x-model="profileForm.linkedin_url"></label>
+                    <label><span class="label">Current title</span><input class="input" x-model="profileForm.current_title"></label>
+                    <label><span class="label">Current company</span><input class="input" x-model="profileForm.current_company"></label>
+                    <label class="sm:col-span-2"><span class="label">Pool status</span>
+                      <select class="select" :value="profileForm.pool_status" @change="profileForm.pool_status = $event.target.value">
+                        <template x-for="status in poolStatuses" :key="status"><option :value="status" :selected="status === profileForm.pool_status" x-text="status"></option></template>
+                      </select>
+                    </label>
+                  </div>
+                </section>
+                <section class="rounded-xl border border-slate-200 bg-white p-4">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-sm font-semibold">Resume</h3>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <template x-if="activeCandidate.resume_filename">
+                        <a class="text-sm font-medium text-teal-800 hover:underline" target="_blank" rel="noopener" :href="'/api/resumes/' + activeCandidate.resume_filename">View resume</a>
+                      </template>
+                      <label class="btn btn-secondary cursor-pointer">
+                        <i data-lucide="upload" class="h-4 w-4"></i>Upload resume
+                        <input class="sr-only" type="file" accept=".pdf,.doc,.docx,.txt,application/pdf,text/plain" @change="uploadResume($event)">
+                      </label>
+                    </div>
+                  </div>
+                  <p class="mt-2 font-mono text-xs text-slate-500" x-text="activeCandidate.resume_filename || 'No file stored yet'"></p>
+                  <p class="mt-1 text-xs text-slate-500" x-text="activeCandidate.box_folder_id + ' · ' + activeCandidate.box_sync_status"></p>
+                  <label class="mt-3 block"><span class="label">Skills tags</span><input class="input" x-model="profileForm.skills_tags" placeholder="Comma-separated"></label>
+                  <label class="mt-3 block"><span class="label">Searchable resume summary</span><textarea class="textarea" x-model="profileForm.resume_summary"></textarea></label>
+                  <button type="button" class="btn btn-primary mt-3" :disabled="busy" @click="saveProfile()"><span x-text="busy ? 'Saving…' : 'Save profile changes'"></span></button>
+                </section>
+                <section>
+                  <div class="mb-2 flex items-center justify-between">
+                    <h3 class="text-sm font-semibold">Application history</h3>
+                    <button type="button" class="btn btn-secondary" @click="openLink(activeCandidate.id)"><i data-lucide="plus" class="h-4 w-4"></i>Add to another job</button>
+                  </div>
+                  <div class="space-y-2">
+                    <template x-for="application in activeCandidate.applications" :key="application.id">
+                      <button type="button" class="w-full rounded-xl border p-3 text-left" :class="application.id === activeApplicationId ? 'border-teal-700 bg-teal-50' : 'border-slate-200 bg-white'" @click="selectApplication(application.id)">
+                        <div class="flex items-center justify-between gap-2">
+                          <p class="text-sm font-semibold" x-text="application.job_title"></p>
+                          <span class="rounded-full px-2 py-0.5 text-xs font-medium" :class="stageClass(application.stage)" x-text="application.stage"></span>
+                        </div>
+                        <p class="mt-1 text-xs text-slate-500" x-text="application.source + ' · Applied ' + formatDay(application.applied_at)"></p>
+                        <p class="mt-1 text-xs text-slate-600" x-show="application.disposition_reason" x-text="application.disposition_reason"></p>
+                      </button>
+                    </template>
+                    <p class="text-sm text-slate-500" x-show="activeCandidate.applications.length === 0">No jobs yet. Link this person to an open requisition.</p>
+                  </div>
+                </section>
+                <section class="rounded-xl border border-slate-200 bg-white">
+                  <div class="flex border-b border-slate-200">
+                    <button type="button" class="px-4 py-2 text-sm font-semibold" :class="drawerTab === 'notes' ? 'border-b-2 border-teal-800 text-teal-900' : 'text-slate-500'" @click="drawerTab = 'notes'">Recruiting notes &amp; feedback</button>
+                    <button type="button" class="px-4 py-2 text-sm font-semibold" :class="drawerTab === 'activity' ? 'border-b-2 border-teal-800 text-teal-900' : 'text-slate-500'" @click="drawerTab = 'activity'">Immutable activity log</button>
+                  </div>
+                  <div class="p-4" x-show="drawerTab === 'notes'">
+                    <form @submit.prevent="submitNote()" class="space-y-2">
+                      <div class="grid gap-2 sm:grid-cols-2">
+                        <label><span class="label">Note type</span>
+                          <select class="select" :value="noteForm.note_type" @change="noteForm.note_type = $event.target.value">
+                            <template x-for="kind in noteTypes" :key="kind"><option :value="kind" x-text="kind"></option></template>
+                          </select>
+                        </label>
+                        <label class="flex items-end gap-2 pb-2 text-sm text-slate-600"><input type="checkbox" x-model="noteForm.tieToApplication"> Tie to the active application</label>
+                      </div>
+                      <textarea class="textarea" x-model="noteForm.body" placeholder="Write the note that should stay with this person" required></textarea>
+                      <button type="submit" class="btn btn-primary" :disabled="busy">Add note</button>
+                    </form>
+                    <div class="mt-4 divide-y divide-slate-100">
+                      <template x-for="note in activeCandidate.notes" :key="note.id">
+                        <article class="py-3">
+                          <div class="flex items-center justify-between gap-2">
+                            <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700" x-text="note.note_type"></span>
+                            <time class="text-xs text-slate-500" x-text="formatWhen(note.created_at)"></time>
+                          </div>
+                          <p class="mt-2 whitespace-pre-wrap text-sm text-slate-800" x-text="note.body"></p>
+                          <p class="mt-1 text-xs text-slate-500" x-text="note.author_name"></p>
+                        </article>
+                      </template>
+                      <p class="py-4 text-sm text-slate-500" x-show="activeCandidate.notes.length === 0">No notes yet.</p>
+                    </div>
+                  </div>
+                  <div class="p-4" x-show="drawerTab === 'activity'">
+                    <p class="text-xs text-slate-500">Append-only. A profile or stage edit writes one row per changed field and never overwrites the prior value.</p>
+                    <div class="mt-3 divide-y divide-slate-100">
+                      <template x-for="entry in activeCandidate.activity_logs" :key="entry.id">
+                        <article class="py-3">
+                          <div class="flex items-center justify-between gap-2">
+                            <p class="text-sm font-semibold" x-text="entry.action_type"></p>
+                            <time class="text-xs text-slate-500" x-text="formatWhen(entry.created_at)"></time>
+                          </div>
+                          <p class="mt-1 text-sm text-slate-700" x-text="entry.summary"></p>
+                          <p class="mt-1 font-mono text-xs text-slate-600" x-show="entry.field_name" x-text="auditLine(entry)"></p>
+                          <p class="mt-1 text-xs text-slate-500" x-text="entry.actor"></p>
+                        </article>
+                      </template>
+                    </div>
+                  </div>
+                </section>
+              </div>
+              <div class="min-w-0 space-y-5 bg-slate-50 p-5">
+                <template x-if="activeApplication">
+                  <div class="space-y-5">
+                    <section class="rounded-xl border border-slate-200 bg-white p-4">
+                      <p class="text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">Active application</p>
+                      <h3 class="mt-1 text-lg font-semibold" x-text="activeApplication.job_title"></h3>
+                      <p class="text-sm text-slate-500" x-text="(activeApplication.department || '') + ' · Hiring manager ' + (activeApplication.hiring_manager || '—')"></p>
+                      <div class="mt-3 grid gap-3 sm:grid-cols-2">
+                        <label><span class="label">Stage</span>
+                          <select class="select" :value="appForm.stage" @change="appForm.stage = $event.target.value">
+                            <template x-for="stage in stages" :key="stage"><option :value="stage" :selected="stage === appForm.stage" x-text="stage"></option></template>
+                          </select>
+                        </label>
+                        <label><span class="label">Source</span>
+                          <select class="select" :value="appForm.source" @change="appForm.source = $event.target.value">
+                            <template x-for="source in sources" :key="source"><option :value="source" :selected="source === appForm.source" x-text="source"></option></template>
+                          </select>
+                        </label>
+                        <label><span class="label">Expected salary</span><input class="input" inputmode="numeric" x-model="appForm.expected_salary" placeholder="108000"></label>
+                        <label><span class="label">Agreed start date</span><input class="input" type="date" x-model="appForm.agreed_start_date"></label>
+                        <label><span class="label">Offer status</span>
+                          <select class="select" :value="appForm.offer_status" @change="appForm.offer_status = $event.target.value">
+                            <template x-for="status in offerStatuses" :key="status"><option :value="status" :selected="status === appForm.offer_status" x-text="status"></option></template>
+                          </select>
+                        </label>
+                        <label class="sm:col-span-2"><span class="label">Disposition reason</span><input class="input" maxlength="150" x-model="appForm.disposition_reason" placeholder="Why this loop closed, if it did"></label>
+                      </div>
+                      <div class="mt-3 flex flex-wrap gap-2">
+                        <button type="button" class="btn btn-primary" :disabled="busy" @click="saveApplication()">Save application</button>
+                        <button type="button" class="btn btn-secondary" @click="sendOffer(activeApplication)">Send via Box Sign</button>
+                      </div>
+                    </section>
+                    <section class="rounded-xl border border-dashed border-slate-300 bg-white p-4">
+                      <p class="text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">Box folder placeholder</p>
+                      <p class="mt-2 font-mono text-sm" x-text="activeCandidate.box_folder_id"></p>
+                      <p class="mt-1 text-xs text-slate-600">Metadata pointer only. Sync does not copy PHI into this database.</p>
+                      <button type="button" class="btn btn-secondary mt-3" @click="mirrorBox(activeCandidate)">Sync File to Locked HR Box Folder</button>
+                    </section>
+                    <section class="rounded-xl border border-slate-200 bg-white p-4">
+                      <div class="flex items-start justify-between gap-3">
+                        <div>
+                          <h3 class="text-sm font-semibold">Scorecard</h3>
+                          <p class="mt-1 text-xs text-slate-500">Human is the default. AI Assistant is reserved for a future Sembly fill and does not auto-score.</p>
+                        </div>
+                        <div class="text-right">
+                          <p class="text-xs uppercase tracking-wide text-slate-500">Overall</p>
+                          <p class="text-2xl font-semibold" x-text="liveOverall === null ? '—' : liveOverall"></p>
+                        </div>
+                      </div>
+                      <div class="mt-3 grid gap-3 sm:grid-cols-2">
+                        <label><span class="label">Evaluator type</span>
+                          <select class="select" :value="scoreForm.evaluator_type" @change="scoreForm.evaluator_type = $event.target.value">
+                            <template x-for="kind in evaluatorTypes" :key="kind"><option :value="kind" x-text="kind"></option></template>
+                          </select>
+                        </label>
+                        <label><span class="label">Interview stage</span><input class="input" x-model="scoreForm.interview_stage"></label>
+                      </div>
+                      <div class="mt-4 space-y-3">
+                        <template x-for="pillar in scorePillars" :key="pillar.key">
+                          <div>
+                            <p class="text-xs font-semibold text-slate-600" x-text="pillar.label"></p>
+                            <div class="mt-1 flex gap-1">
+                              <template x-for="n in [1,2,3,4,5]" :key="pillar.key + n">
+                                <button type="button" class="h-8 w-8 rounded-md border text-sm font-semibold" :class="Number(scoreForm[pillar.key]) === n ? 'border-teal-800 bg-teal-800 text-white' : 'border-slate-200 bg-white text-slate-600'" @click="scoreForm[pillar.key] = n" x-text="n"></button>
+                              </template>
+                            </div>
+                          </div>
+                        </template>
+                      </div>
+                      <p class="label mt-4">Recommendation</p>
+                      <div class="flex flex-wrap gap-2">
+                        <template x-for="option in recommendations" :key="option">
+                          <button type="button" class="rounded-full border px-3 py-1 text-xs font-semibold" :class="scoreForm.recommendation === option ? 'border-teal-800 bg-teal-800 text-white' : 'border-slate-200 bg-white text-slate-600'" @click="scoreForm.recommendation = option" x-text="option"></button>
+                        </template>
+                      </div>
+                      <label class="mt-3 block"><span class="label">Strengths</span><textarea class="textarea" x-model="scoreForm.strengths"></textarea></label>
+                      <label class="mt-3 block"><span class="label">Concerns</span><textarea class="textarea" x-model="scoreForm.concerns"></textarea></label>
+                      <button type="button" class="btn btn-primary mt-3" :disabled="busy || liveOverall === null" @click="submitScorecard()">Submit scorecard</button>
+                      <div class="mt-5 space-y-3">
+                        <h4 class="text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">Submitted scorecards</h4>
+                        <template x-for="card in activeApplication.scorecards" :key="card.id">
+                          <article class="rounded-lg border border-slate-200 p-3">
+                            <div class="flex items-start justify-between gap-3">
+                              <div>
+                                <p class="text-sm font-semibold" x-text="card.evaluator_name"></p>
+                                <p class="text-xs text-slate-500" x-text="card.evaluator_type + ' · ' + card.interview_stage + ' · ' + formatWhen(card.created_at)"></p>
+                              </div>
+                              <div class="text-right">
+                                <p class="font-semibold" x-text="Number(card.overall_score).toFixed(2)"></p>
+                                <span class="rounded-full px-2 py-0.5 text-[11px] font-medium" :class="recClass(card.recommendation)" x-text="card.recommendation"></span>
+                              </div>
+                            </div>
+                            <p class="mt-2 text-xs text-slate-600" x-text="'Keyword ' + card.keyword_fit_score + ' · Competency ' + card.role_competency_score + ' · Communication ' + card.communication_score + ' · Culture ' + card.culture_add_score"></p>
+                            <p class="mt-2 text-sm text-slate-700" x-show="card.strengths" x-text="'Strengths: ' + card.strengths"></p>
+                            <p class="mt-1 text-sm text-slate-700" x-show="card.concerns" x-text="'Concerns: ' + card.concerns"></p>
+                          </article>
+                        </template>
+                        <p class="text-sm text-slate-500" x-show="!activeApplication.scorecards.length">No scorecards on this application yet.</p>
+                      </div>
+                    </section>
+                  </div>
+                </template>
+                <template x-if="!activeApplication">
+                  <div class="rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-600">
+                    <p>Link this candidate to a job before setting a stage or scorecard.</p>
+                    <button type="button" class="btn btn-primary mt-3" @click="openLink(activeCandidate.id)">Link to open job</button>
+                  </div>
+                </template>
+              </div>
+            </div>
+          </div>
+        </template>
+      </aside>
+    </div>
+
+    <div class="fixed inset-0 z-[60] grid place-items-center bg-slate-900/40 p-4" x-show="modals.job" x-cloak @click.self="modals.job = false">
+      <form class="my-6 max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white p-5 shadow-xl" @submit.prevent="saveJob()">
+        <h2 class="text-lg font-semibold" x-text="jobForm.id ? 'Edit posting' : 'New posting'"></h2>
+        <div class="mt-3 grid gap-3 sm:grid-cols-2">
+          <label class="sm:col-span-2"><span class="label">Title</span><input class="input" required x-model="jobForm.title"></label>
+          <label><span class="label">Department</span><input class="input" required x-model="jobForm.department"></label>
+          <label><span class="label">Status</span>
+            <select class="select" :value="jobForm.status" @change="jobForm.status = $event.target.value"><template x-for="status in jobStatuses" :key="status"><option :value="status" x-text="status"></option></template></select>
+          </label>
+          <label><span class="label">Location</span><input class="input" x-model="jobForm.location"></label>
+          <label><span class="label">Employment type</span>
+            <select class="select" :value="jobForm.employment_type" @change="jobForm.employment_type = $event.target.value"><template x-for="kind in employmentTypes" :key="kind"><option :value="kind" x-text="kind"></option></template></select>
+          </label>
+          <label><span class="label">Salary range</span><input class="input" x-model="jobForm.salary_range"></label>
+          <label><span class="label">Hiring manager</span><input class="input" x-model="jobForm.hiring_manager"></label>
+          <label class="sm:col-span-2"><span class="label">Target keywords</span><input class="input" x-model="jobForm.target_keywords" placeholder="Comma-separated"></label>
+          <label class="sm:col-span-2"><span class="label">Posting copy</span><textarea class="textarea" x-model="jobForm.posting_body" placeholder="What this requisition is actually hiring for"></textarea></label>
+        </div>
+        <div class="mt-4 flex justify-end gap-2">
+          <button type="button" class="btn btn-secondary" @click="modals.job = false">Cancel</button>
+          <button type="submit" class="btn btn-primary" :disabled="busy">Save posting</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="fixed inset-0 z-[60] grid place-items-center overflow-y-auto bg-slate-900/40 p-4" x-show="modals.candidate" x-cloak @click.self="modals.candidate = false">
+      <form class="my-8 w-full max-w-lg rounded-xl bg-white p-5 shadow-xl" @submit.prevent="saveCandidate()">
+        <h2 class="text-lg font-semibold">New candidate</h2>
+        <div class="mt-3 grid gap-3 sm:grid-cols-2">
+          <label><span class="label">Full name</span><input class="input" required x-model="candidateForm.full_name"></label>
+          <label><span class="label">Email</span><input class="input" type="email" required x-model="candidateForm.email"></label>
+          <label><span class="label">Phone</span><input class="input" x-model="candidateForm.phone"></label>
+          <label><span class="label">Location</span><input class="input" x-model="candidateForm.location"></label>
+          <label><span class="label">Current title</span><input class="input" x-model="candidateForm.current_title"></label>
+          <label><span class="label">Current company</span><input class="input" x-model="candidateForm.current_company"></label>
+          <label class="sm:col-span-2"><span class="label">Skills</span><input class="input" x-model="candidateForm.skills_tags"></label>
+          <label class="sm:col-span-2"><span class="label">Resume summary</span><textarea class="textarea" x-model="candidateForm.resume_summary"></textarea></label>
+          <label><span class="label">Initial job</span>
+            <select class="select" :value="candidateForm.job_id" @change="candidateForm.job_id = $event.target.value">
+              <option value="">Talent pool only</option>
+              <template x-for="job in state.jobs" :key="job.id"><option :value="job.id" x-text="job.title"></option></template>
+            </select>
+          </label>
+          <label><span class="label">Source</span>
+            <select class="select" :value="candidateForm.source" @change="candidateForm.source = $event.target.value"><template x-for="source in sources" :key="source"><option :value="source" x-text="source"></option></template></select>
+          </label>
+        </div>
+        <div class="mt-4 flex justify-end gap-2">
+          <button type="button" class="btn btn-secondary" @click="modals.candidate = false">Cancel</button>
+          <button type="submit" class="btn btn-primary" :disabled="busy">Create candidate</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="fixed inset-0 z-[60] grid place-items-center bg-slate-900/40 p-4" x-show="modals.link" x-cloak @click.self="modals.link = false">
+      <form class="w-full max-w-md rounded-xl bg-white p-5 shadow-xl" @submit.prevent="confirmLink()">
+        <h2 class="text-lg font-semibold">Link to an open job</h2>
+        <p class="mt-1 text-sm text-slate-500">Past applications stay on the record. This adds another one.</p>
+        <template x-if="linkableJobs.length">
+          <div class="mt-3 space-y-3">
+            <label><span class="label">Open job</span>
+              <select class="select" required :value="linkJobId" @change="linkJobId = $event.target.value">
+                <option value="">Select a requisition</option>
+                <template x-for="job in linkableJobs" :key="job.id"><option :value="job.id" x-text="job.title"></option></template>
+              </select>
+            </label>
+            <label><span class="label">Source</span>
+              <select class="select" :value="linkSource" @change="linkSource = $event.target.value"><template x-for="source in sources" :key="source"><option :value="source" x-text="source"></option></template></select>
+            </label>
+          </div>
+        </template>
+        <p class="mt-3 text-sm text-slate-600" x-show="!linkableJobs.length">This person is already linked to every open requisition.</p>
+        <div class="mt-4 flex justify-end gap-2">
+          <button type="button" class="btn btn-secondary" @click="modals.link = false">Cancel</button>
+          <button type="submit" class="btn btn-primary" :disabled="busy || !linkableJobs.length">Link candidate</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="fixed bottom-5 right-5 z-[80] max-w-sm rounded-xl border px-4 py-3 text-sm shadow-lg" x-show="toast.show" x-transition role="status" :class="toast.kind === 'err' ? 'border-rose-200 bg-rose-50 text-rose-900' : 'border-slate-200 bg-white text-slate-900'">
+      <p x-text="toast.message"></p>
+    </div>
+  </div>
+
+  <script>
+    function recruitingApp() {
+      return {
+        loading: true,
+        loadError: '',
+        busy: false,
+        view: 'pipeline',
+        navOpen: false,
+        actor: 'Courtney Fabiano',
+        actors: [
+          { value: 'Courtney Fabiano', label: 'Courtney Fabiano (HR)' },
+          { value: 'Alana Payne', label: 'Alana Payne (HR)' },
+          { value: 'Ashlee Jack', label: 'Ashlee Jack (Exec)' },
+          { value: 'David Hogg', label: 'David Hogg (Dev Admin)' },
+        ],
+        state: { jobs: [], candidates: [], metrics: { job_health: [] }, enums: {} },
+        pipelineMode: 'table',
+        selectedJobId: 'all',
+        postingQuery: '',
+        postingStatus: 'all',
+        selectedPostingId: null,
+        postingForm: {},
+        keywordQuery: '',
+        talentQuery: '',
+        talentStatus: 'all',
+        drawerOpen: false,
+        drawerTab: 'notes',
+        activeCandidateId: null,
+        activeApplicationId: null,
+        profileForm: {},
+        appForm: {},
+        scoreForm: {},
+        noteForm: { note_type: 'Recruiting Note', body: '', tieToApplication: true },
+        modals: { job: false, candidate: false, link: false },
+        jobForm: {},
+        candidateForm: {},
+        linkCandidateId: null,
+        linkJobId: '',
+        linkSource: 'Internal Re-Match',
+        toast: { show: false, message: '', kind: 'ok' },
+        toastTimer: null,
+        chartError: '',
+        chartToken: 0,
+        stageChart: null,
+        jobChart: null,
+        sourceChart: null,
+        stages: ['Inbound', 'Recruiter Screen', 'HM Interview', 'Final Round', 'Offer', 'Hired', 'Rejected'],
+        sources: ['Shared Inbox (recruiting@)', 'Website Careers Form', 'LinkedIn Outreach', 'Referral', 'Internal Re-Match'],
+        offerStatuses: ['Not Started', 'Draft in Box', 'Sent via Box Sign', 'Signed', 'Declined'],
+        poolStatuses: ['Active', 'Silver Medalist - Reach Out Later', 'Hired Employee', 'Do Not Hire'],
+        jobStatuses: ['Open', 'Draft', 'On Hold', 'Filled'],
+        employmentTypes: ['Full-Time', 'Part-Time', 'Contract'],
+        evaluatorTypes: ['Human', 'AI Assistant'],
+        recommendations: ['Strong Yes', 'Yes', 'Hold / Future Role', 'No'],
+        noteTypes: ['Recruiting Note', 'Interview Feedback', 'Phone Screen', 'Email Placeholder'],
+        taskStatuses: ['Pending', 'In Progress', 'Completed'],
+        taskCategories: ['Box & Offer Docs', 'IT & Systems', 'HR & Payroll (HIPAA Isolated)', 'Team Orientation'],
+        scorePillars: [
+          { key: 'keyword_fit_score', label: 'Keyword / resume fit' },
+          { key: 'role_competency_score', label: 'Role competency' },
+          { key: 'communication_score', label: 'Communication' },
+          { key: 'culture_add_score', label: 'Culture add' },
+        ],
+
+        async init() { await this.refresh(); },
+        async refresh() {
+          try {
+            this.state = await this.request('GET', '/api/state');
+            this.applyEnums();
+            this.loadError = '';
+            this.loading = false;
+            if (this.view === 'analytics') this.renderCharts();
+          } catch (err) {
+            this.loading = false;
+            if (!(this.state.candidates || []).length) this.loadError = err.message || 'The recruiting API is not reachable yet.';
+            else this.toastErr(err.message);
+          }
+        },
+        applyEnums() {
+          const enums = this.state.enums || {};
+          const take = (key, target) => { if (enums[key] && enums[key].length) this[target] = enums[key]; };
+          take('stages', 'stages');
+          take('sources', 'sources');
+          take('offer_statuses', 'offerStatuses');
+          take('pool_statuses', 'poolStatuses');
+          take('job_statuses', 'jobStatuses');
+          take('employment_types', 'employmentTypes');
+          take('evaluator_types', 'evaluatorTypes');
+          take('recommendations', 'recommendations');
+          take('note_types', 'noteTypes');
+          take('task_statuses', 'taskStatuses');
+          take('task_categories', 'taskCategories');
+          if (enums.actors && enums.actors.length) this.actors = enums.actors;
+        },
+        async request(method, url, payload) {
+          const options = { method, headers: { Accept: 'application/json' }, cache: 'no-store' };
+          if (payload !== undefined) {
+            options.headers['Content-Type'] = 'application/json';
+            options.body = JSON.stringify(Object.assign({ actor: this.actor }, payload));
+          }
+          let response;
+          try { response = await fetch(url, options); }
+          catch (_err) { throw new Error('The recruiting API is not reachable.'); }
+          const raw = await response.text();
+          let data = {};
+          if (raw) {
+            try { data = JSON.parse(raw); }
+            catch (_err) { throw new Error('The server returned an unreadable response.'); }
+          }
+          if (!response.ok) throw new Error(this.detailMessage(data));
+          return data;
+        },
+        detailMessage(data) {
+          const detail = data && data.detail;
+          if (typeof detail === 'string') return detail;
+          if (Array.isArray(detail)) return detail.map((item) => item.msg || 'Invalid value').join(' ');
+          return 'Request failed';
+        },
+        async guard(work) {
+          if (this.busy) return;
+          this.busy = true;
+          try { await work(); }
+          catch (err) { this.toastErr(err.message || 'Something went wrong'); }
+          finally { this.busy = false; }
+        },
+        toastOk(message) { this.showToast(message, 'ok'); },
+        toastErr(message) { this.showToast(message, 'err'); },
+        showToast(message, kind) {
+          this.toast = { show: true, message, kind };
+          clearTimeout(this.toastTimer);
+          this.toastTimer = setTimeout(() => { this.toast.show = false; }, 3800);
+        },
+        setView(view) {
+          if (this.view === 'analytics' && view !== 'analytics') this.destroyCharts();
+          this.view = view;
+          this.navOpen = false;
+          if (view === 'analytics') this.renderCharts();
+        },
+        syncChrome() {
+          void [this.view, this.drawerOpen, this.pipelineMode, this.loading, this.drawerTab, this.navOpen, this.modals.job, this.modals.candidate, this.modals.link, (this.state.candidates || []).length, this.keywordQuery, this.selectedJobId, this.talentQuery, this.selectedPostingId, this.postingQuery].join('|');
+          document.body.style.overflow = (this.drawerOpen || this.modals.job || this.modals.candidate || this.modals.link) ? 'hidden' : '';
+          this.$nextTick(() => { if (window.lucide) window.lucide.createIcons(); });
+        },
+        get pageTitle() {
+          return { pipeline: 'Recruiting Pipeline', postings: 'Job Postings', talent_pool: 'Candidate Talent Pool', onboarding: 'Onboarding & Box Placeholders', analytics: 'Executive Overview' }[this.view];
+        },
+        get pageSubtitle() {
+          return {
+            pipeline: 'Move people through a requisition without losing the last loop they were in.',
+            postings: 'Each requisition is its own record: copy, funnel, and who is actually on the slate.',
+            talent_pool: 'Every person Arvaya has considered, including silver medalists ready for a re-match.',
+            onboarding: 'Offer and hire checklists. Box and payroll stay metadata pointers.',
+            analytics: 'Open roles, live interviews, and where candidates entered the pipeline.',
+          }[this.view];
+        },
+        get selectedJob() {
+          if (this.selectedJobId === 'all' || this.selectedJobId === '' || this.selectedJobId === null) return null;
+          return (this.state.jobs || []).find((job) => Number(job.id) === Number(this.selectedJobId)) || null;
+        },
+        get selectedPosting() {
+          if (!this.selectedPostingId) return null;
+          return (this.state.jobs || []).find((job) => Number(job.id) === Number(this.selectedPostingId)) || null;
+        },
+        get filteredPostings() {
+          const query = this.postingQuery.trim().toLowerCase();
+          return (this.state.jobs || []).filter((job) => {
+            if (this.postingStatus !== 'all' && job.status !== this.postingStatus) return false;
+            if (!query) return true;
+            return [job.title, job.department, job.location, job.hiring_manager, job.target_keywords, job.posting_body, job.status].join(' ').toLowerCase().includes(query);
+          });
+        },
+        get activeCandidate() {
+          return (this.state.candidates || []).find((candidate) => candidate.id === this.activeCandidateId) || null;
+        },
+        get activeApplication() {
+          const candidate = this.activeCandidate;
+          if (!candidate) return null;
+          return (candidate.applications || []).find((application) => application.id === this.activeApplicationId) || null;
+        },
+        get pipelineItems() {
+          const items = [];
+          for (const candidate of this.state.candidates || []) {
+            for (const application of candidate.applications || []) {
+              if (this.selectedJobId !== 'all' && Number(application.job_id) !== Number(this.selectedJobId)) continue;
+              if (!this.matchesPipeline(candidate)) continue;
+              items.push({ candidate, application });
+            }
+          }
+          return items.sort((a, b) => {
+            const stageDelta = this.stages.indexOf(a.application.stage) - this.stages.indexOf(b.application.stage);
+            if (stageDelta) return stageDelta;
+            return a.candidate.full_name.localeCompare(b.candidate.full_name);
+          });
+        },
+        get talentResults() {
+          const query = this.talentQuery.trim().toLowerCase();
+          return (this.state.candidates || []).filter((candidate) => {
+            if (this.talentStatus !== 'all' && candidate.pool_status !== this.talentStatus) return false;
+            if (!query) return true;
+            const jobs = (candidate.applications || []).map((application) => [application.job_title, application.stage, application.disposition_reason].join(' ')).join(' ');
+            const haystack = [candidate.full_name, candidate.email, candidate.skills_tags, candidate.resume_summary, candidate.current_title, candidate.current_company, candidate.pool_status, jobs].join(' ').toLowerCase();
+            return haystack.includes(query);
+          });
+        },
+        get onboardingItems() {
+          const rows = [];
+          for (const candidate of this.state.candidates || []) {
+            for (const application of candidate.applications || []) {
+              if (application.stage === 'Offer' || application.stage === 'Hired') {
+                rows.push({
+                  candidate,
+                  application,
+                  tasks: (candidate.onboarding_tasks || []).filter((task) => task.application_id === application.id),
+                });
+              }
+            }
+          }
+          return rows;
+        },
+        get linkableJobs() {
+          const candidate = (this.state.candidates || []).find((person) => person.id === this.linkCandidateId);
+          const taken = new Set((candidate && candidate.applications || []).map((application) => application.job_id));
+          return (this.state.jobs || []).filter((job) => (job.status === 'Open' || job.status === 'Draft') && !taken.has(job.id));
+        },
+        get liveOverall() {
+          const scores = ['keyword_fit_score', 'role_competency_score', 'communication_score', 'culture_add_score'].map((key) => Number(this.scoreForm[key] || 0));
+          if (scores.some((score) => score < 1)) return null;
+          return (scores.reduce((sum, score) => sum + score, 0) / 4).toFixed(2);
+        },
+        appsForStage(stage) { return this.pipelineItems.filter((item) => item.application.stage === stage); },
+        matchesPipeline(candidate) {
+          const query = this.keywordQuery.trim().toLowerCase();
+          if (!query) return true;
+          const haystack = this.haystack(candidate, true);
+          const terms = query.includes(',') ? query.split(',').map((term) => term.trim()).filter(Boolean) : [query];
+          return terms.some((term) => haystack.includes(term));
+        },
+        haystack(candidate, broad) {
+          const parts = [candidate.skills_tags, candidate.resume_summary, candidate.current_title];
+          if (broad) parts.push(candidate.full_name, candidate.email, candidate.current_company, candidate.location);
+          return parts.filter(Boolean).join(' ').toLowerCase();
+        },
+        keywordList(value) { return String(value || '').split(',').map((term) => term.trim()).filter(Boolean); },
+        keywordHitsFor(candidate, job) {
+          if (!job) return [];
+          const haystack = this.haystack(candidate, false);
+          return this.keywordList(job.target_keywords).filter((term) => haystack.includes(term.toLowerCase()));
+        },
+        slateFor(job) {
+          if (!job) return [];
+          const rows = [];
+          for (const candidate of this.state.candidates || []) {
+            for (const application of candidate.applications || []) {
+              if (Number(application.job_id) !== Number(job.id)) continue;
+              rows.push({ candidate, application, hits: this.keywordHitsFor(candidate, job) });
+            }
+          }
+          return rows.sort((a, b) => {
+            const stageDelta = this.stages.indexOf(a.application.stage) - this.stages.indexOf(b.application.stage);
+            if (stageDelta) return stageDelta;
+            return a.candidate.full_name.localeCompare(b.candidate.full_name);
+          });
+        },
+        stageCounts(job) {
+          const slate = this.slateFor(job);
+          return this.stages.map((stage) => ({ stage, count: slate.filter((row) => row.application.stage === stage).length }));
+        },
+        keywordCoverage(job) {
+          const keywords = this.keywordList(job && job.target_keywords);
+          if (!keywords.length) return 'No target keywords';
+          const slate = this.slateFor(job);
+          const covered = keywords.filter((term) => slate.some((row) => row.hits.some((hit) => hit.toLowerCase() === term.toLowerCase())));
+          return covered.length + ' of ' + keywords.length + ' keywords show up on this slate';
+        },
+        postingMeta(job) {
+          return [job.location, job.salary_range, job.hiring_manager || 'No hiring manager', job.days_open + ' days open'].filter(Boolean).join(' · ');
+        },
+        openPosting(job) {
+          this.selectedPostingId = job.id;
+          this.syncPostingForm();
+        },
+        syncPostingForm() {
+          const job = this.selectedPosting;
+          if (!job) return;
+          this.postingForm = {
+            title: job.title || '',
+            department: job.department || '',
+            location: job.location || '',
+            employment_type: job.employment_type || 'Full-Time',
+            salary_range: job.salary_range || '',
+            hiring_manager: job.hiring_manager || '',
+            target_keywords: job.target_keywords || '',
+            posting_body: job.posting_body || '',
+            status: job.status || 'Open',
+          };
+        },
+        savePosting() {
+          if (!this.selectedPostingId) return;
+          const id = this.selectedPostingId;
+          this.guard(async () => {
+            this.state = await this.request('PATCH', '/api/jobs/' + id, this.postingForm);
+            this.syncPostingForm();
+            this.toastOk('Posting saved.');
+          });
+        },
+        workSlate() {
+          if (!this.selectedPostingId) return;
+          this.selectedJobId = this.selectedPostingId;
+          this.setView('pipeline');
+        },
+        highlightTerms(candidate) {
+          const jobTerms = this.selectedJob ? this.keywordList(this.selectedJob.target_keywords) : [];
+          const typed = this.keywordQuery.trim();
+          const queryTerms = typed ? (typed.includes(',') ? this.keywordList(typed) : [typed]) : [];
+          const haystack = this.haystack(candidate, false);
+          const hits = [];
+          for (const term of jobTerms.concat(queryTerms)) {
+            if (haystack.includes(term.toLowerCase()) && !hits.some((item) => item.toLowerCase() === term.toLowerCase())) hits.push(term);
+          }
+          return hits;
+        },
+        useJobKeywords() { if (this.selectedJob) this.keywordQuery = this.selectedJob.target_keywords; },
+        pipelineCountLabel() {
+          let total = 0;
+          for (const candidate of this.state.candidates || []) {
+            for (const application of candidate.applications || []) {
+              if (this.selectedJobId === 'all' || Number(application.job_id) === Number(this.selectedJobId)) total += 1;
+            }
+          }
+          return 'Showing ' + this.pipelineItems.length + ' of ' + total + ' applications';
+        },
+        navClass(view) {
+          return this.view === view ? 'bg-white/10 text-white shadow-[inset_3px_0_0_#fbbf24]' : 'text-slate-300 hover:bg-white/5 hover:text-white';
+        },
+        jobChipClass(id) {
+          return String(this.selectedJobId) === String(id) ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300';
+        },
+        jobMeta(job) {
+          return [job.salary_range, job.employment_type, 'Hiring manager ' + (job.hiring_manager || '—'), job.days_open + ' days open'].filter(Boolean).join(' · ');
+        },
+        stageClass(stage) {
+          return {
+            Inbound: 'bg-slate-100 text-slate-700',
+            'Recruiter Screen': 'bg-sky-50 text-sky-800',
+            'HM Interview': 'bg-indigo-50 text-indigo-800',
+            'Final Round': 'bg-violet-50 text-violet-800',
+            Offer: 'bg-amber-50 text-amber-900',
+            Hired: 'bg-emerald-50 text-emerald-800',
+            Rejected: 'bg-rose-50 text-rose-800',
+          }[stage] || 'bg-slate-100 text-slate-700';
+        },
+        poolClass(status) {
+          if (status === 'Hired Employee') return 'bg-emerald-50 text-emerald-800';
+          if (status === 'Silver Medalist - Reach Out Later') return 'bg-amber-50 text-amber-900';
+          if (status === 'Do Not Hire') return 'bg-rose-50 text-rose-800';
+          return 'bg-slate-100 text-slate-700';
+        },
+        boxClass(status) { return status === 'Mirrored to Box Folder' ? 'bg-sky-50 text-sky-800' : 'bg-slate-100 text-slate-600'; },
+        taskClass(status) {
+          if (status === 'Completed') return 'bg-emerald-50 text-emerald-800';
+          if (status === 'In Progress') return 'bg-sky-50 text-sky-800';
+          return 'bg-slate-100 text-slate-600';
+        },
+        recClass(value) {
+          if (value === 'Strong Yes') return 'bg-emerald-50 text-emerald-800';
+          if (value === 'Yes') return 'bg-teal-50 text-teal-800';
+          if (value === 'No') return 'bg-rose-50 text-rose-800';
+          return 'bg-amber-50 text-amber-900';
+        },
+        initials(name) {
+          return String(name || '?').split(' ').filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase();
+        },
+        stars(score) {
+          if (score === null || score === undefined || score === '') return '☆☆☆☆☆';
+          const filled = Math.max(0, Math.min(5, Math.round(Number(score))));
+          return '★★★★★'.slice(0, filled) + '☆☆☆☆☆'.slice(0, 5 - filled);
+        },
+        scoreLabel(score) { return score === null || score === undefined ? 'No score' : Number(score).toFixed(2); },
+        money(value) {
+          const amount = Number(value || 0);
+          if (!amount) return '—';
+          return amount.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+        },
+        formatDay(value) {
+          if (!value) return '—';
+          const [year, month, day] = String(value).slice(0, 10).split('-').map(Number);
+          if (!year || !month || !day) return '—';
+          return new Date(year, month - 1, day).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+        },
+        formatWhen(value) {
+          if (!value) return '';
+          const parsed = new Date(value);
+          if (Number.isNaN(parsed.getTime())) return String(value);
+          return parsed.toLocaleString(undefined, { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+        },
+        otherRoleCount(candidate, applicationId) {
+          return (candidate.applications || []).filter((application) => application.id !== applicationId).length;
+        },
+        taskProgress(tasks) {
+          const total = tasks.length || 0;
+          const done = tasks.filter((task) => task.status === 'Completed').length;
+          const doing = tasks.filter((task) => task.status === 'In Progress').length;
+          return { total, done, doing, pct: total ? Math.round((done / total) * 100) : 0 };
+        },
+        progressLabel(tasks) {
+          const progress = this.taskProgress(tasks);
+          return progress.done + ' of ' + progress.total + ' complete' + (progress.doing ? ' · ' + progress.doing + ' in progress' : '');
+        },
+        groupedTasks(tasks) {
+          return this.taskCategories.map((category) => ({
+            category,
+            tasks: tasks.filter((task) => task.category === category),
+          })).filter((group) => group.tasks.length);
+        },
+        metric(key) { return (this.state.metrics && this.state.metrics[key]) || 0; },
+        taskCount(applicationId) {
+          let count = 0;
+          for (const candidate of this.state.candidates || []) {
+            count += (candidate.onboarding_tasks || []).filter((task) => task.application_id === applicationId).length;
+          }
+          return count;
+        },
+        auditLine(entry) {
+          const oldValue = entry.old_value ? entry.old_value : '(empty)';
+          const newValue = entry.new_value ? entry.new_value : '(empty)';
+          return entry.field_name + ': ' + oldValue + ' → ' + newValue;
+        },
+        openCandidate(candidateId, applicationId) {
+          const candidate = (this.state.candidates || []).find((person) => person.id === candidateId);
+          if (!candidate) return;
+          this.activeCandidateId = candidateId;
+          if (!applicationId) {
+            const preferred = (candidate.applications || []).slice().sort((a, b) => {
+              const rank = (stage) => (stage === 'Rejected' ? 1 : 0);
+              if (rank(a.stage) !== rank(b.stage)) return rank(a.stage) - rank(b.stage);
+              return new Date(b.updated_at) - new Date(a.updated_at);
+            })[0];
+            applicationId = preferred ? preferred.id : null;
+          }
+          this.activeApplicationId = applicationId;
+          this.syncProfileForm();
+          this.syncAppForm();
+          this.resetScoreForm();
+          this.drawerTab = 'notes';
+          this.noteForm = { note_type: 'Recruiting Note', body: '', tieToApplication: true };
+          this.drawerOpen = true;
+          this.$nextTick(() => {
+            const drawer = document.getElementById('workspace-drawer');
+            if (drawer) drawer.scrollTop = 0;
+          });
+        },
+        closeDrawer() { this.drawerOpen = false; },
+        selectApplication(id) {
+          this.activeApplicationId = id;
+          this.syncAppForm();
+          this.resetScoreForm();
+        },
+        syncProfileForm() {
+          const candidate = this.activeCandidate;
+          if (!candidate) return;
+          this.profileForm = {
+            full_name: candidate.full_name || '',
+            email: candidate.email || '',
+            phone: candidate.phone || '',
+            location: candidate.location || '',
+            linkedin_url: candidate.linkedin_url || '',
+            current_title: candidate.current_title || '',
+            current_company: candidate.current_company || '',
+            skills_tags: candidate.skills_tags || '',
+            resume_summary: candidate.resume_summary || '',
+            pool_status: candidate.pool_status || 'Active',
+          };
+        },
+        syncAppForm() {
+          const application = this.activeApplication;
+          if (!application) { this.appForm = {}; return; }
+          this.appForm = {
+            stage: application.stage,
+            source: application.source,
+            expected_salary: application.expected_salary ? String(application.expected_salary) : '',
+            agreed_start_date: application.agreed_start_date ? String(application.agreed_start_date).slice(0, 10) : '',
+            offer_status: application.offer_status,
+            disposition_reason: application.disposition_reason || '',
+          };
+        },
+        defaultInterviewStage(application) {
+          if (!application) return 'Recruiter Screen';
+          if (['Recruiter Screen', 'HM Interview', 'Final Round'].includes(application.stage)) return application.stage;
+          if (application.stage === 'Offer' || application.stage === 'Hired') return 'Final Round';
+          return 'Recruiter Screen';
+        },
+        resetScoreForm() {
+          const application = this.activeApplication;
+          this.scoreForm = {
+            evaluator_type: 'Human',
+            interview_stage: this.defaultInterviewStage(application),
+            keyword_fit_score: 0,
+            role_competency_score: 0,
+            communication_score: 0,
+            culture_add_score: 0,
+            recommendation: 'Yes',
+            strengths: '',
+            concerns: '',
+          };
+        },
+        saveProfile() {
+          const candidate = this.activeCandidate;
+          if (!candidate) return;
+          this.guard(async () => {
+            const before = (candidate.activity_logs || []).length;
+            this.state = await this.request('PATCH', '/api/candidates/' + candidate.id, this.profileForm);
+            this.syncProfileForm();
+            const after = ((this.activeCandidate && this.activeCandidate.activity_logs) || []).length;
+            this.toastOk(after === before ? 'No profile fields changed.' : 'Profile saved. Each change is in the activity log.');
+          });
+        },
+        saveApplication() {
+          const application = this.activeApplication;
+          if (!application) return;
+          const beforeTasks = this.taskCount(application.id);
+          this.guard(async () => {
+            this.state = await this.request('PATCH', '/api/applications/' + application.id, {
+              stage: this.appForm.stage,
+              source: this.appForm.source,
+              expected_salary: this.appForm.expected_salary === '' ? 0 : Number(this.appForm.expected_salary),
+              agreed_start_date: this.appForm.agreed_start_date || '',
+              offer_status: this.appForm.offer_status,
+              disposition_reason: this.appForm.disposition_reason || '',
+            });
+            this.syncAppForm();
+            if (this.activeCandidate && this.profileForm) this.profileForm.pool_status = this.activeCandidate.pool_status;
+            const afterTasks = this.taskCount(application.id);
+            this.toastOk(beforeTasks === 0 && afterTasks > 0 ? 'Application saved. Six onboarding tasks were created.' : 'Application saved. Changed fields are in the activity log.');
+          });
+        },
+        updateStage(application, stage) {
+          if (!application || application.stage === stage) return;
+          const beforeTasks = this.taskCount(application.id);
+          this.guard(async () => {
+            this.state = await this.request('PATCH', '/api/applications/' + application.id, { stage });
+            if (this.activeApplicationId === application.id) this.syncAppForm();
+            const afterTasks = this.taskCount(application.id);
+            this.toastOk(beforeTasks === 0 && afterTasks > 0 ? 'Stage updated. Onboarding checklist created.' : 'Stage updated and written to the audit log.');
+          });
+        },
+        uploadResume(event) {
+          const file = event.target.files && event.target.files[0];
+          event.target.value = '';
+          const candidate = this.activeCandidate;
+          if (!file || !candidate) return;
+          const summary = this.profileForm.resume_summary;
+          const skills = this.profileForm.skills_tags;
+          this.guard(async () => {
+            const form = new FormData();
+            form.append('file', file);
+            form.append('actor', this.actor);
+            const response = await fetch('/api/candidates/' + candidate.id + '/resume', { method: 'POST', body: form });
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) throw new Error(this.detailMessage(data));
+            this.state = data;
+            this.syncProfileForm();
+            this.profileForm.resume_summary = summary;
+            this.profileForm.skills_tags = skills;
+            this.toastOk('Resume stored and marked mirrored to the Box folder.');
+          });
+        },
+        submitScorecard() {
+          const application = this.activeApplication;
+          if (!application || this.liveOverall === null) return;
+          this.guard(async () => {
+            this.state = await this.request('POST', '/api/applications/' + application.id + '/scorecards', {
+              evaluator_type: this.scoreForm.evaluator_type,
+              interview_stage: this.scoreForm.interview_stage,
+              keyword_fit_score: Number(this.scoreForm.keyword_fit_score),
+              role_competency_score: Number(this.scoreForm.role_competency_score),
+              communication_score: Number(this.scoreForm.communication_score),
+              culture_add_score: Number(this.scoreForm.culture_add_score),
+              recommendation: this.scoreForm.recommendation,
+              strengths: this.scoreForm.strengths,
+              concerns: this.scoreForm.concerns,
+            });
+            this.resetScoreForm();
+            this.toastOk('Scorecard saved to the audit log.');
+          });
+        },
+        submitNote() {
+          const candidate = this.activeCandidate;
+          if (!candidate || !this.noteForm.body.trim()) return;
+          this.guard(async () => {
+            this.state = await this.request('POST', '/api/candidates/' + candidate.id + '/notes', {
+              body: this.noteForm.body,
+              note_type: this.noteForm.note_type,
+              application_id: this.noteForm.tieToApplication ? this.activeApplicationId : null,
+            });
+            this.noteForm.body = '';
+            this.toastOk('Note added.');
+          });
+        },
+        updateTask(task, fields) {
+          this.guard(async () => {
+            this.state = await this.request('PATCH', '/api/onboarding-tasks/' + task.id, fields);
+            this.toastOk('Onboarding task updated.');
+          });
+        },
+        sendOffer(application) {
+          if (!application) return;
+          if (application.offer_status === 'Sent via Box Sign') { this.toastOk('This offer is already marked as sent via Box Sign.'); return; }
+          if (application.offer_status === 'Signed') { this.toastOk('This offer is already signed.'); return; }
+          this.guard(async () => {
+            this.state = await this.request('PATCH', '/api/applications/' + application.id, { offer_status: 'Sent via Box Sign' });
+            if (this.activeApplicationId === application.id) this.syncAppForm();
+            this.toastOk('Offer marked as sent via Box Sign.');
+          });
+        },
+        mirrorBox(candidate) {
+          if (!candidate) return;
+          if (candidate.box_sync_status === 'Mirrored to Box Folder') {
+            this.toastOk('Already mirrored. The ATS still stores only the folder pointer.');
+            return;
+          }
+          this.guard(async () => {
+            this.state = await this.request('PATCH', '/api/candidates/' + candidate.id, { box_sync_status: 'Mirrored to Box Folder' });
+            if (this.drawerOpen && this.activeCandidateId === candidate.id) this.syncProfileForm();
+            this.toastOk('Box folder marked as mirrored.');
+          });
+        },
+        openJobModal(job) {
+          if (job) {
+            this.jobForm = {
+              id: job.id, title: job.title || '', department: job.department || '', location: job.location || 'Charleston, SC / Remote',
+              employment_type: job.employment_type || 'Full-Time', salary_range: job.salary_range || '', hiring_manager: job.hiring_manager || '',
+              target_keywords: job.target_keywords || '', posting_body: job.posting_body || '', status: job.status || 'Open',
+            };
+          } else {
+            this.jobForm = { id: null, title: '', department: '', location: 'Charleston, SC / Remote', employment_type: 'Full-Time', salary_range: '', hiring_manager: '', target_keywords: '', posting_body: '', status: 'Open' };
+          }
+          this.modals.job = true;
+        },
+        saveJob() {
+          const editing = Boolean(this.jobForm.id);
+          const payload = {
+            title: this.jobForm.title, department: this.jobForm.department, location: this.jobForm.location,
+            employment_type: this.jobForm.employment_type, salary_range: this.jobForm.salary_range,
+            hiring_manager: this.jobForm.hiring_manager, target_keywords: this.jobForm.target_keywords, posting_body: this.jobForm.posting_body || '', status: this.jobForm.status,
+          };
+          this.guard(async () => {
+            const path = editing ? '/api/jobs/' + this.jobForm.id : '/api/jobs';
+            this.state = await this.request(editing ? 'PATCH' : 'POST', path, payload);
+            this.modals.job = false;
+            this.toastOk(editing ? 'Posting updated.' : 'Job posting created.');
+            if (!editing) {
+              const created = (this.state.jobs || []).slice().reverse().find((job) => job.title === payload.title);
+              if (created) this.selectedPostingId = created.id;
+            }
+            if (this.view === 'postings') this.syncPostingForm();
+          });
+        },
+        openCandidateModal() {
+          this.candidateForm = {
+            full_name: '', email: '', phone: '', location: '', current_title: '', current_company: '',
+            skills_tags: '', resume_summary: '', job_id: this.selectedJob ? String(this.selectedJob.id) : '',
+            source: 'Shared Inbox (recruiting@)',
+          };
+          this.modals.candidate = true;
+        },
+        saveCandidate() {
+          const email = this.candidateForm.email.trim().toLowerCase();
+          const payload = {
+            full_name: this.candidateForm.full_name, email: this.candidateForm.email, phone: this.candidateForm.phone,
+            location: this.candidateForm.location, current_title: this.candidateForm.current_title,
+            current_company: this.candidateForm.current_company, skills_tags: this.candidateForm.skills_tags,
+            resume_summary: this.candidateForm.resume_summary, pool_status: 'Active',
+          };
+          if (this.candidateForm.job_id) {
+            payload.job_id = Number(this.candidateForm.job_id);
+            payload.source = this.candidateForm.source;
+            payload.stage = 'Inbound';
+          }
+          this.guard(async () => {
+            this.state = await this.request('POST', '/api/candidates', payload);
+            this.modals.candidate = false;
+            const created = (this.state.candidates || []).find((candidate) => candidate.email.toLowerCase() === email);
+            if (created) this.openCandidate(created.id, created.applications[0] && created.applications[0].id);
+            this.toastOk('Candidate created with a Box folder placeholder.');
+          });
+        },
+        openLink(candidateId) {
+          this.linkCandidateId = candidateId;
+          this.linkJobId = '';
+          this.linkSource = 'Internal Re-Match';
+          this.modals.link = true;
+        },
+        confirmLink() {
+          if (!this.linkJobId) return;
+          const candidateId = this.linkCandidateId;
+          const jobId = Number(this.linkJobId);
+          this.guard(async () => {
+            this.state = await this.request('POST', '/api/applications', {
+              candidate_id: candidateId, job_id: jobId, source: this.linkSource, stage: 'Inbound',
+            });
+            this.modals.link = false;
+            const candidate = (this.state.candidates || []).find((person) => person.id === candidateId);
+            const application = candidate && (candidate.applications || []).find((item) => item.job_id === jobId);
+            this.openCandidate(candidateId, application && application.id);
+            this.toastOk('Re-matched. The previous application is still on the record.');
+          });
+        },
+        onEscape() {
+          if (this.modals.job || this.modals.candidate || this.modals.link) {
+            this.modals.job = false; this.modals.candidate = false; this.modals.link = false;
+            return;
+          }
+          this.closeDrawer();
+        },
+        destroyCharts() {
+          ['stageChart', 'jobChart', 'sourceChart'].forEach((name) => {
+            if (this[name]) { this[name].destroy(); this[name] = null; }
+          });
+        },
+        renderCharts() {
+          const token = ++this.chartToken;
+          this.$nextTick(() => {
+            if (token !== this.chartToken || this.view !== 'analytics') return;
+            if (!window.Chart) { this.chartError = 'Chart library did not load. Check the connection to the CDN.'; return; }
+            this.chartError = '';
+            this.destroyCharts();
+            const stageEl = document.getElementById('chart-stage');
+            const jobEl = document.getElementById('chart-job');
+            const sourceEl = document.getElementById('chart-source');
+            if (!stageEl || !jobEl || !sourceEl) return;
+            const metrics = this.state.metrics || {};
+            const font = { family: 'IBM Plex Sans, sans-serif', size: 12 };
+            const stageColors = { Inbound: '#64748b', 'Recruiter Screen': '#0284c7', 'HM Interview': '#4f46e5', 'Final Round': '#7c3aed', Offer: '#d97706', Hired: '#059669', Rejected: '#e11d48' };
+            const stages = metrics.applications_by_stage || [];
+            this.stageChart = new Chart(stageEl, {
+              type: 'bar',
+              data: { labels: stages.map((row) => row.stage), datasets: [{ data: stages.map((row) => row.count), backgroundColor: stages.map((row) => stageColors[row.stage] || '#0f766e'), borderRadius: 6, maxBarThickness: 28 }] },
+              options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { precision: 0, font }, grid: { color: '#e2e8f0' } }, y: { ticks: { font }, grid: { display: false } } } },
+            });
+            const jobs = metrics.pipeline_by_job || [];
+            this.jobChart = new Chart(jobEl, {
+              type: 'bar',
+              data: { labels: jobs.map((row) => row.title), datasets: [{ data: jobs.map((row) => row.count), backgroundColor: '#0f766e', borderRadius: 6, maxBarThickness: 48 }] },
+              options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0, font }, grid: { color: '#e2e8f0' } }, x: { ticks: { font: { family: font.family, size: 11 }, maxRotation: 40, minRotation: 0 }, grid: { display: false } } } },
+            });
+            const sources = metrics.pipeline_by_source || [];
+            this.sourceChart = new Chart(sourceEl, {
+              type: 'doughnut',
+              data: { labels: sources.map((row) => row.source), datasets: [{ data: sources.map((row) => row.count), backgroundColor: ['#0f766e', '#155e75', '#b45309', '#1d4ed8', '#6d28d9'], borderWidth: 2, borderColor: '#fff' }] },
+              options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font, padding: 12 } } } },
+            });
+          });
+        },
+      };
+    }
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
+</body>
+</html>
